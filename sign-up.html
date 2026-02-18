@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up | Flood Heroes</title>
+
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Sora:wght@300;400;500;600;700&display=swap");
+
+:root{
+  --ink:#0f2b33;
+  --ink-soft:#1f3f49;
+  --ocean:#1f6f8b;
+  --ocean-dark:#17556b;
+  --sun:#f2b264;
+  --sand:#f7f2ea;
+  --card:#ffffff;
+}
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Sora", sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:linear-gradient(135deg, rgba(15, 43, 51, 0.72), rgba(31, 111, 139, 0.45)), url('./assets/img/image1.jpg') no-repeat center/cover;
+}
+
+.container{
+  width:100%;
+  max-width:460px;
+  background:rgba(255,255,255,0.96);
+  padding:28px;
+  border-radius:18px;
+  border:1px solid rgba(15, 43, 51, 0.08);
+  box-shadow:0 18px 40px rgba(15, 43, 51, 0.25);
+}
+
+h2{
+  text-align:center;
+  color:var(--ink);
+  font-family:"Fraunces", serif;
+  margin-bottom:6px;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  color:var(--ink-soft);
+  margin-bottom:18px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.input-field{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid rgba(15, 43, 51, 0.18);
+  font-size:15px;
+}
+
+.input-field:focus{
+  outline:none;
+  border-color:var(--ocean);
+}
+
+.btn{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(135deg, var(--ocean), var(--ocean-dark));
+  color:#fff;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:12px;
+}
+
+.btn:hover{
+  background:linear-gradient(135deg, var(--ocean-dark), #0f3f4f);
+}
+
+.note{
+  font-size:13px;
+  color:var(--ink-soft);
+  margin-top:6px;
+}
+
+.message{
+  margin-top:12px;
+  text-align:center;
+  font-size:14px;
+  color:red;
+  display:none;
+}
+
+.switch{
+  margin-top:18px;
+  text-align:center;
+  font-size:14px;
+}
+
+.switch a{
+  color:var(--ocean);
+  font-weight:600;
+}
+
+@media(max-width:520px){
+  .row{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Sign Up</h2>
+  <p class="subtitle">Create your account for Nepal flood updates</p>
+
+  <form id="signupForm">
+    <div class="row">
+      <input type="text" id="firstName" class="input-field" placeholder="First Name" required>
+      <input type="text" id="lastName" class="input-field" placeholder="Last Name" required>
+    </div>
+
+    <input type="email" id="email" class="input-field" placeholder="Email" required style="margin-top:12px;">
+
+    <input type="password" id="password" class="input-field" placeholder="Password" required style="margin-top:12px;">
+    <p class="note">
+      Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character.
+    </p>
+
+    <input type="password" id="confirmPassword" class="input-field" placeholder="Confirm Password" required style="margin-top:12px;">
+
+    <button class="btn" type="submit">Sign Up</button>
+    <div class="message" id="msg"></div>
+  </form>
+
+  <div class="switch">
+    Already have an account? <a href="sign-in.html">Sign In</a>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+document.getElementById("signupForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const firstName = document.getElementById("firstName").value.trim();
+  const lastName = document.getElementById("lastName").value.trim();
+  const email = document.getElementById("email").value.toLowerCase();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  const msg = document.getElementById("msg");
+
+  const strongPw = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+  if(!strongPw.test(password)){
+    msg.style.display="block";
+    msg.textContent="Password does not meet security requirements.";
+    return;
+  }
+
+  if(password !== confirmPassword){
+    msg.style.display="block";
+    msg.textContent="Passwords do not match.";
+    return;
+  }
+
+  const btn = e.target.querySelector('.btn');
+  btn.disabled = true;
+  btn.textContent = 'Creating account...';
+
+  try {
+    const result = await FloodAPI.handleSignup({
+      firstName,
+      lastName,
+      email,
+      password
+    });
+
+    if(result.success){
+      msg.style.display="block";
+      msg.style.color="green";
+      msg.textContent="Account created successfully! Redirecting...";
+      setTimeout(() => window.location.href="index.html", 1500);
+    }
+  } catch (error) {
+    msg.style.display="block";
+    msg.style.color="red";
+    msg.textContent = error.message || "Error creating account. Please try again.";
+    btn.disabled = false;
+    btn.textContent = 'Sign Up';
+  }
+});
+</script>
+
+</body>
+</html>

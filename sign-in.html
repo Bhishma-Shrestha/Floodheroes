@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In | Flood Heroes</title>
+
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Sora:wght@300;400;500;600;700&display=swap");
+
+:root{
+  --ink:#0f2b33;
+  --ink-soft:#1f3f49;
+  --ocean:#1f6f8b;
+  --ocean-dark:#17556b;
+  --sun:#f2b264;
+  --sand:#f7f2ea;
+  --card:#ffffff;
+}
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Sora", sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:linear-gradient(135deg, rgba(15, 43, 51, 0.72), rgba(31, 111, 139, 0.45)), url('./assets/img/image1.jpg') no-repeat center/cover;
+}
+
+.container{
+  width:100%;
+  max-width:420px;
+  background:rgba(255,255,255,0.96);
+  padding:28px;
+  border-radius:18px;
+  border:1px solid rgba(15, 43, 51, 0.08);
+  box-shadow:0 18px 40px rgba(15, 43, 51, 0.25);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:8px;
+  color:var(--ink);
+  font-family:"Fraunces", serif;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  color:var(--ink-soft);
+  margin-bottom:20px;
+}
+
+.input-field{
+  width:100%;
+  padding:12px 14px;
+  margin-bottom:14px;
+  border-radius:10px;
+  border:1px solid rgba(15, 43, 51, 0.18);
+  font-size:15px;
+}
+
+.input-field:focus{
+  outline:none;
+  border-color:var(--ocean);
+}
+
+.btn{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(135deg, var(--ocean), var(--ocean-dark));
+  color:#fff;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.btn:hover{
+  background:linear-gradient(135deg, var(--ocean-dark), #0f3f4f);
+}
+
+.forgot{
+  display:block;
+  text-align:center;
+  margin-top:10px;
+  font-size:14px;
+  color:var(--ocean-dark);
+}
+
+.message{
+  margin-top:12px;
+  text-align:center;
+  font-size:14px;
+  color:red;
+  display:none;
+}
+
+.switch{
+  margin-top:18px;
+  text-align:center;
+  font-size:14px;
+}
+
+.switch a{
+  color:var(--ocean);
+  font-weight:600;
+}
+
+@media(max-width:480px){
+  .container{ padding:22px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Sign In</h2>
+  <p class="subtitle">Access Nepal flood awareness and monsoon safety resources</p>
+
+  <form id="signinForm">
+    <input type="email" id="email" class="input-field" placeholder="Email" required>
+    <input type="password" id="password" class="input-field" placeholder="Password" required>
+    <button class="btn" type="submit">Sign In</button>
+    <a href="contact.html#contact-form" class="forgot">Forgot Password?</a>
+    <div class="message" id="msg"></div>
+  </form>
+
+  <div class="switch">
+    Don't have an account? <a href="sign-up.html">Sign Up</a>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script>
+document.getElementById("signinForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.toLowerCase();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("msg");
+
+  const btn = e.target.querySelector('.btn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in...';
+
+  try {
+    const result = await FloodAPI.handleSignin({
+      email,
+      password
+    });
+
+    if(result.success){
+      msg.style.display="block";
+      msg.style.color="green";
+      msg.textContent="Signed in successfully! Redirecting...";
+      setTimeout(() => window.location.href="index.html", 1500);
+    }
+  } catch (error) {
+    msg.style.display="block";
+    msg.style.color="red";
+    msg.textContent = error.message || "Error signing in. Please try again.";
+    btn.disabled = false;
+    btn.textContent = 'Sign In';
+  }
+});
+</script>
+
+</body>
+</html>
